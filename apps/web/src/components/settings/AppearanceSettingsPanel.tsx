@@ -342,6 +342,30 @@ export function AppearanceSettingsPanel() {
             </div>
           }
         />
+        <SettingsRow
+          {...searchableSetting("thread-details-open-by-default")}
+          description={gt`Show the thread details card beside chats. A thread where you show or hide it keeps that choice.`}
+          resetAction={
+            settings.threadDetailsOpenByDefault !==
+            DEFAULT_UNIFIED_SETTINGS.threadDetailsOpenByDefault ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset show thread details to default`}
+                onClick={() =>
+                  updateSettings({
+                    threadDetailsOpenByDefault: DEFAULT_UNIFIED_SETTINGS.threadDetailsOpenByDefault,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Switch
+              checked={settings.threadDetailsOpenByDefault}
+              onCheckedChange={(checked) => updateSettings({ threadDetailsOpenByDefault: checked })}
+              aria-label={gt`Show thread details`}
+            />
+          }
+        />
         <ThreadDetailsItemsRow />
         <SidebarRowLayoutRow />
         <SettingsRow
