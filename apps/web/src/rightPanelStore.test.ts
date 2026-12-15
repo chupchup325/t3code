@@ -367,6 +367,26 @@ describe("rightPanelStore", () => {
     expect(activePanel()).toBeNull();
   });
 
+  it("keeps a thread's shown or hidden details card over the default across reloads", async () => {
+    const inlineOpen = (ref: typeof refA, openByDefault: boolean) =>
+      selectThreadPanelOpen(
+        useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
+        ref,
+        "inline",
+        openByDefault,
+      );
+    useRightPanelStore.getState().setThreadPanelOpen(refA, "inline", true);
+    useRightPanelStore.getState().setThreadPanelOpen(refB, "inline", false);
+    await reloadRightPanelStore();
+    for (const openByDefault of [true, false]) {
+      expect(inlineOpen(refA, openByDefault)).toBe(true);
+      expect(inlineOpen(refB, openByDefault)).toBe(false);
+    }
+    const untouched = scopeThreadRef("env-1" as EnvironmentId, ThreadId.make("thread-C"));
+    expect(inlineOpen(untouched, false)).toBe(false);
+    expect(inlineOpen(untouched, true)).toBe(true);
+  });
+
   it("closes an open thread details popover when opening a thread tab while the panel is open", () => {
     const store = useRightPanelStore.getState();
     const popoverOpen = () =>
@@ -374,6 +394,7 @@ describe("rightPanelStore", () => {
         useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
         refA,
         "popover",
+        true,
       );
     store.open(refA, "subagents");
     store.setThreadPanelOpen(refA, "popover", true);
